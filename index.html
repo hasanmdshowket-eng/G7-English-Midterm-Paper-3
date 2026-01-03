@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMBP Alpha Tier Selection Exam</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        /* === CORE ACADEMIC THEME === */
+        :root {
+            --primary: #1a2a6c;      /* Royal Blue */
+            --secondary: #800020;    /* Oxblood/Crimson */
+            --accent: #d4af37;       /* Metallic Gold */
+            --text: #1a1a1a;
+            --bg: #f4f4f9;
+            --glass: rgba(255, 255, 255, 0.98);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Times New Roman', Times, serif; /* Strict Academic Font */
+            background: linear-gradient(135deg, var(--primary) 0%, #2c3e50 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text);
+            overflow: hidden; /* Prevent scrolling */
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            height: 95vh;
+            background: var(--glass);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+            border: 5px solid var(--primary);
+            border-radius: 4px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* === SCREEN MANAGEMENT === */
+        .screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: var(--glass);
+            z-index: 10;
+            transition: opacity 0.4s ease;
+        }
+
+        .screen.hidden {
+            display: none !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* === TYPOGRAPHY === */
+        h1, h2, h3 { color: var(--primary); text-transform: uppercase; letter-spacing: 1px; }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+            border-bottom: 3px solid var(--accent);
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        /* === START SCREEN === */
+        .start-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+            background: radial-gradient(circle, #ffffff 0%, #eef2f3 100%);
+        }
+
+        .warning-box {
+            background: #fff;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+            padding: 20px;
+            max-width: 600px;
+            margin: 30px 0;
+            text-align: left;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .input-group { margin-bottom: 15px; width: 100%; max-width: 400px; }
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            font-family: 'Times New Roman', serif;
+            font-size: 1.2rem;
+            border: 2px solid var(--primary);
+            background: white;
+            transition: border 0.3s;
+        }
+        .input-group input:focus { outline: none; border-color: var(--accent); }
+
+        /* === HUD === */
+        .hud {
+            background: var(--primary);
+            color: white;
+            padding: 0 40px;
+            height: 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--accent);
+            flex-shrink: 0;
+        }
+
+        .timer-box {
+            font-family: 'Courier New', monospace;
+            font-size: 2.2rem;
+            font-weight: bold;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* === FUSE BAR === */
+        .fuse-track {
+            width: 100%;
+            height: 12px;
+            background: #e0e0e0;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .fuse-fill {
+            height: 100%;
+            width: 100%;
+            background: var(--secondary);
+            transition: width 1s linear;
+        }
+
+        /* === QUESTION AREA === */
+        .q-stage {
+            flex: 1;
+            padding: 50px 100px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: radial-gradient(circle at center, #fff, #f8f9fa);
+        }
+
+        .q-meta {
+            font-size: 1rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent);
+            padding-left: 15px;
+        }
+
+        .q-context {
+            background: #eef2f5;
+            padding: 25px;
+            border-left: 4px solid var(--primary);
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        .q-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--text);
+            margin-bottom: 40px;
+            line-height: 1.4;
+        }
+
+        /* === INPUTS === */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .option-card {
+            background: white;
+            border: 2px solid #ccc;
+            padding: 20px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .option-card:hover { border-color: var(--primary); background: #f0f4f8; }
+        .option-card.selected { border-color: var(--primary); background: var(--primary); color: white; }
+        .option-card.selected::after {
+            content: '✓'; position: absolute; right: 20px; font-weight: bold;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.4rem;
+            font-family: 'Times New Roman', serif;
+            border: 2px solid #999;
+            background: white;
+        }
+
+        .essay-area {
+            width: 100%;
+            height: 300px;
+            padding: 20px;
+            font-size: 1.2rem;
+            font-family: 'Times New Roman', serif;
+            border: 2px solid #999;
+            resize: none;
+            line-height: 1.6;
+        }
+
+        /* === CONTROLS === */
+        .controls {
+            padding: 20px 40px;
+            background: #f4f4f4;
+            border-top: 1px solid #ccc;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            padding: 15px 50px;
+            font-family: 'Times New Roman', serif;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--secondary);
+            transition: transform 0.1s;
+        }
+
+        .btn:active { transform: translateY(4px); box-shadow: none; }
+
+        /* === REPORT CARD === */
+        .report-wrapper {
+            padding: 50px;
+            overflow-y: auto;
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 6rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 15px 40px;
+            border: 4px solid;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            transform: rotate(-3deg);
+            margin-bottom: 40px;
+        }
+
+        .status-selected { border-color: #27ae60; color: #27ae60; }
+        .status-rejected { border-color: var(--secondary); color: var(--secondary); }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            text-align: left;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .section-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #ccc;
+            padding: 10px 0;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            .q-stage { padding: 20px; }
+            .options-grid { grid-template-columns: 1fr; }
+            .analysis-grid { grid-template-columns: 1fr; }
+            .hero-title { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- START SCREEN -->
+    <div id="startScreen" class="screen">
+        <div class="start-wrapper">
+            <h1 class="hero-title">SMBP ALPHA TIER</h1>
+            <div style="font-size: 1.5rem; color: var(--secondary); font-style: italic; margin-bottom: 30px;">
+                Intensive Program Selection • Grade 7
+            </div>
+
+            <div class="warning-box">
+                <h3>⚠️ STRICT EXAMINATION PROTOCOLS</h3>
+                <p><strong>1. Cognitive Velocity:</strong> 60 Minutes Total. Each question has a dedicated "Fuse". If it burns out, the system auto-skips.</p>
+                <p><strong>2. Forward Navigation Only:</strong> No backtracking. Hesitation is penalized.</p>
+                <p><strong>3. Negative Marking:</strong> Section 1 (Logic) carries a <strong>-1 penalty</strong> for incorrect answers. Do not guess.</p>
+            </div>
+
+            <div class="input-group"><input type="text" id="studentName" placeholder="Candidate Full Name"></div>
+            <div class="input-group"><input type="text" id="studentID" placeholder="Student ID Number"></div>
+            
+            <button class="btn" onclick="ExamEngine.start()">Commence Exam</button>
+        </div>
+    </div>
+
+    <!-- EXAM SCREEN -->
+    <div id="examScreen" class="screen hidden">
+        <div class="hud">
+            <div style="font-size: 1.2rem;">Quest <span id="qNum">1</span> / 31</div>
+            <div class="timer-box" id="globalTimer">60:00</div>
+        </div>
+
+        <div class="fuse-track">
+            <div class="fuse-fill" id="fuseBar"></div>
+        </div>
+
+        <div class="q-stage" id="questionStage">
+            <!-- Dynamic Content -->
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="nextBtn" onclick="ExamEngine.next()">Submit Response</button>
+        </div>
+    </div>
+
+    <!-- REPORT SCREEN -->
+    <div id="reportScreen" class="screen hidden">
+        <div class="report-wrapper" id="reportContent">
+            <!-- Dynamic Report -->
+        </div>
+    </div>
+
+</div>
+
+<script>
+/**
+ * SMBP "ALPHA TIER" ENGINE
+ * Implements Plan B: High Velocity, Negative Marking, Strict Logic.
+ */
+
+// --- 1. ALPHA TIER DATA ---
+const EXAM_DATA = [
+    // SECTION 1: LOGIC (Negative Marking Applies)
+    { id: 1, section: 'Logic', marks: 3, penalty: 1, time: 90, type: 'mcq', 
+      context: '<strong>Data A:</strong> City X is replacing 50% of coal plants with solar.<br><strong>Data B:</strong> Solar efficiency drops 40% during rainy season.<br><strong>Proposition:</strong> City X can reach Net Zero by 2030.',
+      text: 'Can the Proposition be proven valid based strictly on the data provided?',
+      options: ['A) Yes, using Data A alone.', 'B) Yes, using A and B.', 'C) No, data is insufficient.', 'D) No, Data B proves it impossible.'], correct: 2 }, // C
+    
+    { id: 2, section: 'Logic', marks: 3, penalty: 1, time: 90, type: 'mcq',
+      text: '<strong>Premise 1:</strong> All non-renewable energy is finite.<br><strong>Premise 2:</strong> Nuclear uranium is finite.<br><strong>Conclusion:</strong> Therefore, Nuclear uranium is non-renewable.<br>Is this valid?',
+      options: ['A) Yes, sound logic.', 'B) No, Fallacy of Undistributed Middle.', 'C) No, uranium is recyclable.', 'D) Yes, if Premise 1 is inverted.'], correct: 1 }, // B
+
+    { id: 3, section: 'Logic', marks: 3, penalty: 1, time: 90, type: 'mcq',
+      text: 'If a new turbine design doubles the Energy Input but triples the Energy Output, what happens to Efficiency?',
+      options: ['A) Decreases by 33%', 'B) Increases by 50%', 'C) Doubles', 'D) Remains constant'], correct: 1 }, // B (3/2 = 1.5)
+
+    { id: 4, section: 'Logic', marks: 3, penalty: 1, time: 60, type: 'mcq',
+      text: 'Which sentence implies the subject FAILED to attend the meeting?',
+      options: ['A) He need not have attended.', 'B) He should have attended.', 'C) He must have attended.', 'D) He could attend.'], correct: 1 }, // B
+
+    { id: 5, section: 'Logic', marks: 3, penalty: 1, time: 90, type: 'mcq',
+      text: '<strong>Hypothesis:</strong> Salinity kills mangroves.<br><strong>Observation:</strong> Salinity rose 20%, mangroves remained stable.<br>This observation is an:',
+      options: ['A) Corroboration', 'B) Causation', 'C) Anomaly', 'D) Precedent'], correct: 2 }, // C
+
+    { id: 6, section: 'Logic', marks: 3, penalty: 1, time: 60, type: 'mcq',
+      text: 'Select sequence: Cause -> Immediate Effect -> Long-term Consequence',
+      options: ['A) Flooding -> Rain -> Migration', 'B) Rain -> Flooding -> Migration', 'C) Migration -> Flooding -> Rain', 'D) Rain -> Migration -> Flooding'], correct: 1 }, // B
+
+    { id: 7, section: 'Logic', marks: 3, penalty: 1, time: 60, type: 'mcq',
+      text: 'Equivalent to: "Unless the reactor cools, the core will melt."',
+      options: ['A) If it cools, it melts.', 'B) If it does not cool, it melts.', 'C) Only if it melts, it cools.', 'D) Cooling causes melting.'], correct: 1 }, // B
+
+    { id: 8, section: 'Logic', marks: 3, penalty: 1, time: 60, type: 'mcq',
+      text: 'Which indicates the SMALLEST quantity?',
+      options: ['A) A few options', 'B) Few options', 'C) Some options', 'D) Several options'], correct: 1 }, // B
+
+    { id: 9, section: 'Logic', marks: 3, penalty: 1, time: 60, type: 'mcq',
+      text: '<strong>BLUEPRINT : BUILDING ::</strong>',
+      options: ['A) Recipe : Cake', 'B) Brick : Wall', 'C) Foundation : Roof', 'D) Map : Travel'], correct: 0 }, // A
+
+    { id: 10, section: 'Logic', marks: 3, penalty: 1, time: 60, type: 'mcq',
+      text: 'Identify the Dangling Modifier error:',
+      options: ['A) After reading, the vote held.', 'B) While spinning the turbine, electricity was generated.', 'C) To solve, one must derive X.', 'D) Because data failed, we stopped.'], correct: 1 }, // B
+
+    // SECTION 2: GRAMMAR (Transformation)
+    { id: 11, section: 'Grammar', marks: 4, time: 120, type: 'input', 
+      text: 'Rewrite starting with <strong>"But for..."</strong>:<br><em>"If the valve hadn\'t jammed, the explosion wouldn\'t have happened."</em>',
+      keywords: ['but for the jamming', 'but for the valve'] },
+
+    { id: 12, section: 'Grammar', marks: 4, time: 120, type: 'input',
+      text: 'Rewrite in Passive Voice starting with <strong>"The data analysis..."</strong>:<br><em>"We must complete the data analysis by Friday."</em>',
+      keywords: ['must be completed'] },
+
+    { id: 13, section: 'Grammar', marks: 4, time: 120, type: 'input',
+      text: 'Rewrite using the verb <strong>"MAKE"</strong>:<br><em>"The professor forced the students to rewrite the paper."</em>',
+      keywords: ['made the students rewrite'] }, // No 'to'
+
+    { id: 14, section: 'Grammar', marks: 4, time: 120, type: 'input',
+      text: 'Correct to Subjunctive Mood:<br><em>"It is important that he is on time."</em>',
+      keywords: ['he be on time'] },
+
+    { id: 15, section: 'Grammar', marks: 4, time: 120, type: 'input',
+      text: 'Explain the ambiguity in: <em>"Visiting relatives can be boring."</em> (Write one interpretation)',
+      keywords: ['to visit relatives', 'relatives who visit', 'act of visiting'] },
+
+    // SECTION 3: VOCABULARY (MCQ Inference)
+    { id: 16, section: 'Vocab', marks: 2, time: 60, type: 'mcq', text: 'Definition of <strong>EMPIRICAL</strong> in science:', options: ['A) Hypothetical', 'B) Verifiable by observation', 'C) Mathematical', 'D) Biased'], correct: 1 },
+    { id: 17, section: 'Vocab', marks: 2, time: 60, type: 'mcq', text: 'The failure <strong>PRECIPITATED</strong> the crisis. Means:', options: ['A) Rained on', 'B) Prevented', 'C) Caused suddenly', 'D) Predicted'], correct: 2 },
+    { id: 18, section: 'Vocab', marks: 2, time: 60, type: 'mcq', text: 'Evidence to <strong>CORROBORATE</strong> the theory. Means:', options: ['A) Disprove', 'B) Complicate', 'C) Confirm/Support', 'D) Replace'], correct: 2 },
+    { id: 19, section: 'Vocab', marks: 2, time: 60, type: 'mcq', text: 'A <strong>DISPARITY</strong> in the data. Means:', options: ['A) Similarity', 'B) Connection', 'C) Great difference', 'D) Logical link'], correct: 2 },
+    { id: 20, section: 'Vocab', marks: 2, time: 60, type: 'mcq', text: 'Layout <strong>CONDUCIVE</strong> to productivity. Means:', options: ['A) Making likely/possible', 'B) Hostile towards', 'C) Irrelevant', 'D) Expensive'], correct: 0 },
+
+    // SECTION 4: READING (MCQ)
+    { id: 21, section: 'Reading', marks: 3, time: 120, type: 'mcq', context: 'Passage: "Biofuels displace food crops... global hunger rises inversely."', text: 'What mathematical concept describes the relationship between Biofuel and Food?', options: ['A) Direct Correlation', 'B) Inverse Proportion', 'C) Exponential Growth', 'D) Statistical Error'], correct: 1 },
+    { id: 22, section: 'Reading', marks: 3, time: 120, type: 'mcq', text: 'Why is the "net ethical gain zero"?', options: ['A) No emission reduction', 'B) Environmental gain cancels humanitarian loss', 'C) Corn is bad fuel', 'D) Calculation error'], correct: 1 },
+    { id: 23, section: 'Reading', marks: 3, time: 120, type: 'mcq', text: 'Unstated assumption regarding land:', options: ['A) We can create land', 'B) Arable land is finite/fixed', 'C) Only corn is used', 'D) Cars matter more'], correct: 1 },
+    { id: 24, section: 'Reading', marks: 3, time: 120, type: 'mcq', text: 'Which statement weakens the argument?', options: ['A) EV cars are cheap', 'B) Algae biofuels use no farm land', 'C) Hunger is distribution issue', 'D) Solar is better'], correct: 1 },
+    { id: 25, section: 'Reading', marks: 3, time: 120, type: 'mcq', text: 'Synonym for "TOUTED" in context:', options: ['A) Proven', 'B) Promoted/Advertised', 'C) Hidden', 'D) Rejected'], correct: 1 },
+
+    // SECTION 5: ACCELERATOR (Input)
+    { id: 26, section: 'Accelerator', marks: 2, time: 60, type: 'input', text: 'Correct: "The data shows the media is biased."', keywords: ['data show', 'media are'] },
+    { id: 27, section: 'Accelerator', marks: 2, time: 60, type: 'input', text: 'Transform: "People say the planet is warming." (Start: The planet...)', keywords: ['planet is said to be'] },
+    { id: 28, section: 'Accelerator', marks: 2, time: 60, type: 'input', text: 'Meaning of "I stopped to smoke":', keywords: ['pause', 'in order to'] },
+    { id: 29, section: 'Accelerator', marks: 2, time: 60, type: 'input', text: 'All A are B. Some B are C. Are some A definitely C?', keywords: ['no'] },
+    { id: 30, section: 'Accelerator', marks: 2, time: 60, type: 'input', text: 'Combine using DESPITE: "Theory flawed. Experiment success."', keywords: ['despite the theory being flawed', 'despite the flawed theory'] },
+
+    // SECTION 6: WRITING
+    { id: 31, section: 'Writing', marks: 15, time: 600, type: 'essay', 
+      text: 'Write 150 words <strong>REFUTING</strong> AI in schools.', 
+      context: '<strong>MANDATORY CONSTRAINTS:</strong><br>1. Use "Had... would..." structure.<br>2. Use word "Detrimental".<br>3. Start with a Rhetorical Question.<br>4. State opposing view then dismantle it.',
+      keywords: ['had', 'would', 'detrimental', '?'] }
+];
+
+// --- 2. EXAM ENGINE ---
+const ExamEngine = {
+    data: {
+        student: { name: '', id: '' },
+        currentIdx: 0,
+        answers: {},
+        score: 0,
+        globalTime: 3600, // 60 mins
+        qTime: 0,
+        qMax: 0,
+        timerInt: null,
+        globalInt: null,
+        submitted: false
+    },
+
+    start() {
+        const n = document.getElementById("studentName").value;
+        const i = document.getElementById("studentID").value;
+        if(!n || !i) return alert("Please fill in candidate details.");
+        
+        this.data.student = { name: n, id: i };
+        
+        // Screen Transition
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("examScreen").classList.remove("hidden");
+        
+        this.startGlobalTimer();
+        this.loadQuestion(0);
+    },
+
+    startGlobalTimer() {
+        const el = document.getElementById("globalTimer");
+        this.data.globalInt = setInterval(() => {
+            this.data.globalTime--;
+            let m = Math.floor(this.data.globalTime / 60).toString().padStart(2,'0');
+            let s = (this.data.globalTime % 60).toString().padStart(2,'0');
+            el.innerText = `${m}:${s}`;
+            
+            if (this.data.globalTime <= 0) this.finish();
+        }, 1000);
+    },
+
+    loadQuestion(idx) {
+        if (idx >= EXAM_DATA.length) return this.finish();
+        
+        this.data.currentIdx = idx;
+        const q = EXAM_DATA[idx];
+        
+        // HUD Update
+        document.getElementById("qNum").innerText = idx + 1;
+        
+        // Fuse Timer
+        this.data.qMax = q.time;
+        this.data.qTime = q.time;
+        this.startFuse();
+
+        // Render Content
+        const stage = document.getElementById("questionStage");
+        stage.innerHTML = '';
+        
+        // Meta
+        let html = `<div class="q-meta">${q.section} | ${q.marks} Marks ${q.penalty ? '(-1 Penalty)' : ''}</div>`;
+        if (q.context) html += `<div class="q-context">${q.context}</div>`;
+        html += `<div class="q-text">${q.text}</div>`;
+        
+        // Inputs
+        if (q.type === 'mcq') {
+            html += `<div class="options-grid">`;
+            q.options.forEach((opt, i) => {
+                html += `<div class="option-card" onclick="ExamEngine.selectOpt(this, ${i})">${opt}</div>`;
+            });
+            html += `</div>`;
+        } else if (q.type === 'input') {
+            html += `<input type="text" class="text-input" id="inputAns" placeholder="Type answer here..." autocomplete="off">`;
+        } else if (q.type === 'essay') {
+            html += `<textarea class="essay-area" id="inputAns" placeholder="Start writing..."></textarea>`;
+        }
+        
+        stage.innerHTML = html;
+    },
+
+    startFuse() {
+        clearInterval(this.data.timerInt);
+        const bar = document.getElementById("fuseBar");
+        bar.style.width = '100%';
+        bar.style.background = 'var(--secondary)';
+        
+        this.data.timerInt = setInterval(() => {
+            this.data.qTime--;
+            const pct = (this.data.qTime / this.data.qMax) * 100;
+            bar.style.width = pct + '%';
+            
+            if (pct < 30) bar.style.background = '#e74c3c'; // Danger color
+            
+            if (this.data.qTime <= 0) this.next(true); // Forced skip
+        }, 1000);
+    },
+
+    selectOpt(el, idx) {
+        document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+        this.data.answers[this.data.currentIdx] = idx;
+    },
+
+    next(forced = false) {
+        // Save Input/Essay
+        const q = EXAM_DATA[this.data.currentIdx];
+        if (q.type !== 'mcq') {
+            const el = document.getElementById("inputAns");
+            if (el) this.data.answers[this.data.currentIdx] = el.value;
+        }
+        
+        // Move
+        this.loadQuestion(this.data.currentIdx + 1);
+    },
+
+    finish() {
+        if (this.data.submitted) return;
+        this.data.submitted = true;
+        clearInterval(this.data.timerInt);
+        clearInterval(this.data.globalInt);
+        
+        this.calculateScore();
+        this.generateReport();
+        
+        document.getElementById("examScreen").classList.add("hidden");
+        document.getElementById("reportScreen").classList.remove("hidden");
+    },
+
+    calculateScore() {
+        let total = 0;
+        let earned = 0;
+        
+        EXAM_DATA.forEach((q, idx) => {
+            total += q.marks;
+            const ans = this.data.answers[idx];
+            
+            if (q.type === 'mcq') {
+                if (ans === q.correct) {
+                    earned += q.marks;
+                } else if (ans !== undefined && q.penalty) {
+                    earned -= q.penalty; // Negative marking
+                }
+            } else if (q.type === 'input') {
+                if (ans) {
+                    // Simple keyword matching for demo
+                    const matches = q.keywords.some(k => ans.toLowerCase().includes(k.toLowerCase()));
+                    if (matches) earned += q.marks;
+                }
+            } else if (q.type === 'essay') {
+                // Constraint check
+                if (ans) {
+                    let constraintsMet = 0;
+                    q.keywords.forEach(k => { if(ans.toLowerCase().includes(k)) constraintsMet++; });
+                    if (constraintsMet >= 3) earned += q.marks; // Strict
+                }
+            }
+        });
+        
+        this.data.score = Math.max(0, Math.round((earned / total) * 100)); // No negative final score
+    },
+
+    generateReport() {
+        const score = this.data.score;
+        let status = "NOT SELECTED";
+        let css = "status-rejected";
+        
+        if (score >= 90) { status = "TOP 0.5% SELECTED"; css = "status-selected"; }
+        else if (score >= 80) { status = "WAITLIST"; css = "status-selected"; } // Gold border handled by CSS
+
+        const html = `
+            <h1 class="hero-title">EXAM COMPLETE</h1>
+            <div class="subtitle">${this.data.student.name} | ${this.data.student.id}</div>
+            
+            <div class="score-display">${score}%</div>
+            <div class="status-badge ${css}">${status}</div>
+            
+            <div class="analysis-grid">
+                <div>
+                    <h3>Examiner's Note</h3>
+                    <p>The Alpha Tier exam utilizes negative marking and strict constraints. A score above 90% indicates exceptional cognitive velocity suitable for the Intensive Program.</p>
+                </div>
+                <div>
+                    <h3>Performance Breakdown</h3>
+                    <p><strong>Logic (Sec 1):</strong> Evaluated with negative marking.</p>
+                    <p><strong>Writing (Sec 6):</strong> Evaluated based on strict constraint adherence.</p>
+                </div>
+            </div>
+            
+            <button class="btn" style="margin-top:40px" onclick="window.print()">Print Official Record</button>
+        `;
+        
+        document.getElementById("reportContent").innerHTML = html;
+    }
+};
+</script>
+</body>
+</html>
